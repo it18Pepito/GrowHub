@@ -88,7 +88,7 @@
         <div class="row-between mb-4">
           <div>
             <h2 class="card-title">Konfigurasi SMTP Server &amp; Pengirim</h2>
-            <p class="small text-2">Konfigurasi ini akan otomatis disimpan di database dan file konfigurasi <code>.env</code> backend.</p>
+            <p class="small text-2">Kelola parameter server SMTP dan identitas pengirim email aktif sistem.</p>
           </div>
         </div>
 

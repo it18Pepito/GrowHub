@@ -114,8 +114,7 @@ class AdminMailSettingController extends Controller
         }
 
         return response()->json([
-            'message' => 'Konfigurasi SMTP berhasil disimpan dan file .env telah diperbarui.',
-            'env_updated' => $envUpdated,
+            'message' => 'Konfigurasi SMTP berhasil disimpan.',
             'setting' => [
                 'mail_mailer' => $setting->mail_mailer,
                 'mail_scheme' => $setting->mail_scheme,
