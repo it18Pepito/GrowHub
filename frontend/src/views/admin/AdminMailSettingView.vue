@@ -238,8 +238,10 @@
               <input
                 v-model="testEmail"
                 type="email"
+                name="test_recipient_email"
                 class="input"
                 placeholder="nama.karyawan@rcoid.com"
+                autocomplete="off"
                 required
               />
               <span class="hint">Email uji coba akan dikirimkan langsung ke alamat ini.</span>
@@ -292,10 +294,8 @@ import {
 import api from '@/api/client'
 import { getApiErrorMessage } from '@/utils/httpError'
 import { useToastStore } from '@/stores/toast'
-import { useAuthStore } from '@/stores/auth'
 
 const toastStore = useToastStore()
-const authStore = useAuthStore()
 
 const loading = ref(true)
 const saving = ref(false)
@@ -339,9 +339,6 @@ const fetchSettings = async () => {
     const res = await api.get('/admin/mail-settings')
     if (res.data && typeof res.data === 'object') {
       applySettings(res.data)
-    }
-    if (!testEmail.value && authStore.user?.email) {
-      testEmail.value = authStore.user.email
     }
   } catch (err) {
     toastStore.error(getApiErrorMessage(err, 'Gagal memuat konfigurasi email.'))
