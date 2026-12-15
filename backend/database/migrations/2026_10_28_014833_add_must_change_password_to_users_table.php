@@ -15,9 +15,6 @@ return new class extends Migration
         Schema::table('users', function (Blueprint $table) {
             $table->boolean('must_change_password')->default(true)->after('is_active');
         });
-
-        // Default admin accounts to false so admin can immediately access management
-        DB::table('users')->where('role', 'admin')->update(['must_change_password' => false]);
     }
 
     /**

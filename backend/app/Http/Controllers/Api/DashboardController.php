@@ -127,7 +127,7 @@ class DashboardController extends Controller
         return response()->json([
             'user' => $user,
             'rank' => $this->rankOf($user),
-            'department_rank' => $this->rankOf($user, true),
+            'unit_organisasi_rank' => $this->rankOf($user, true),
             'points_this_week' => (int) PointTransaction::where('user_id', $user->id)->where('created_at', '>=', now()->startOfWeek())->sum('points'),
             'points_this_month' => (int) PointTransaction::where('user_id', $user->id)->where('created_at', '>=', now()->startOfMonth())->sum('points'),
             'content_counts' => [
@@ -150,7 +150,7 @@ class DashboardController extends Controller
     public function leaderboard(Request $request)
     {
         $period = $request->query('period', 'all');
-        $department = $request->query('department');
+        $unitOrganisasi = $request->query('unit_organisasi') ?? $request->query('department');
         $user = $request->user();
 
         $limit = RankSetting::getLeaderboardLimit();
@@ -176,14 +176,14 @@ class DashboardController extends Controller
 
         if ($from === null) {
             $q = User::where('is_active', true)
-                ->select('id', 'name', 'avatar', 'department', 'position', 'points', 'current_streak')
+                ->select('id', 'name', 'avatar', 'unit_organisasi', 'position', 'points', 'current_streak')
                 ->addSelect(DB::raw('points as score'));
-            if ($department) {
-                $q->where('department', $department);
+            if ($unitOrganisasi) {
+                $q->where('unit_organisasi', $unitOrganisasi);
             }
             $rows = $q->orderByDesc('points')->orderBy('name')->limit($limit)->get();
         } else {
-            $rows = $this->periodLeaders($from, $limit, $department);
+            $rows = $this->periodLeaders($from, $limit, $unitOrganisasi);
         }
 
         $rows = $rows->values()->map(function ($u, $i) {
@@ -199,13 +199,13 @@ class DashboardController extends Controller
                 ? (int) $user->points
                 : (int) PointTransaction::where('user_id', $user->id)->where('created_at', '>=', $from)->sum('points');
 
-            $actualRank = $this->rankOfUserInPeriod($user, $period, $from, $department);
+            $actualRank = $this->rankOfUserInPeriod($user, $period, $from, $unitOrganisasi);
 
             $mine = [
                 'id' => $user->id,
                 'name' => $user->name,
                 'avatar' => $user->avatar,
-                'department' => $user->department,
+                'unit_organisasi' => $user->unit_organisasi,
                 'rank' => $actualRank,
                 'score' => $userScore,
                 'is_outside_limit' => true,
@@ -227,14 +227,14 @@ class DashboardController extends Controller
                 'start_date' => $resetStartDate?->toIso8601String(),
             ],
             'me' => $mine,
-            'departments' => User::whereNotNull('department')->distinct()->orderBy('department')->pluck('department'),
+            'unit_organisasi_options' => User::whereNotNull('unit_organisasi')->where('unit_organisasi', '!=', '')->distinct()->orderBy('unit_organisasi')->pluck('unit_organisasi'),
         ]);
     }
 
-    private function rankOfUserInPeriod(User $user, string $period, $from = null, ?string $department = null): int
+    private function rankOfUserInPeriod(User $user, string $period, $from = null, ?string $unitOrganisasi = null): int
     {
         if ($from === null) {
-            return $this->rankOf($user, (bool) $department);
+            return $this->rankOf($user, (bool) $unitOrganisasi);
         }
 
         $userScore = (int) PointTransaction::where('user_id', $user->id)
@@ -249,14 +249,14 @@ class DashboardController extends Controller
         $q = User::joinSub($scores, 's', 's.user_id', '=', 'users.id')
             ->where('users.is_active', true);
 
-        if ($department) {
-            $q->where('users.department', $department);
+        if ($unitOrganisasi) {
+            $q->where('users.unit_organisasi', $unitOrganisasi);
         }
 
         return $q->count() + 1;
     }
 
-    private function periodLeaders($from, int $limit, ?string $department = null)
+    private function periodLeaders($from, int $limit, ?string $unitOrganisasi = null)
     {
         $scores = PointTransaction::where('created_at', '>=', $from)
             ->selectRaw('user_id, SUM(points) as score')
@@ -264,20 +264,20 @@ class DashboardController extends Controller
 
         $q = User::joinSub($scores, 's', 's.user_id', '=', 'users.id')
             ->where('users.is_active', true)
-            ->select('users.id', 'users.name', 'users.avatar', 'users.department', 'users.position', 'users.points', 'users.current_streak', 's.score');
-        if ($department) {
-            $q->where('users.department', $department);
+            ->select('users.id', 'users.name', 'users.avatar', 'users.unit_organisasi', 'users.position', 'users.points', 'users.current_streak', 's.score');
+        if ($unitOrganisasi) {
+            $q->where('users.unit_organisasi', $unitOrganisasi);
         }
 
         return $q->orderByDesc('s.score')->orderBy('users.name')->limit($limit)->get()
             ->each(fn ($u) => $u->score = (int) $u->score);
     }
 
-    private function rankOf(User $user, bool $department = false): int
+    private function rankOf(User $user, bool $byUnitOrganisasi = false): int
     {
         $q = User::where('is_active', true)->where('points', '>', $user->points);
-        if ($department && $user->department) {
-            $q->where('department', $user->department);
+        if ($byUnitOrganisasi && $user->unit_organisasi) {
+            $q->where('unit_organisasi', $user->unit_organisasi);
         }
 
         return $q->count() + 1;

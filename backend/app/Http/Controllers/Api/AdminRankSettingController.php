@@ -21,7 +21,7 @@ class AdminRankSettingController extends Controller
 
         // Sample preview dari data aktual untuk live mock di admin
         $previewUsers = User::where('is_active', true)
-            ->select('id', 'name', 'avatar', 'department', 'position', 'points', 'current_streak')
+            ->select('id', 'name', 'avatar', 'unit_organisasi', 'position', 'points', 'current_streak')
             ->orderByDesc('points')
             ->orderBy('name')
             ->limit(min(10, $limit))

@@ -57,7 +57,7 @@ class DatabaseSeederIdempotencyTest extends TestCase
             'nip' => '1000000001',
             'name' => 'Administrator GrowHub',
             'role' => 'admin',
-            'department' => 'Human Capital',
+            'unit_organisasi' => 'Human Capital',
             'position' => 'HC System Administrator',
             'email' => 'it18.pepito@rcoid.com',
             'password' => Hash::make('1000000001'),

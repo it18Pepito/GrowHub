@@ -21,6 +21,7 @@ class AdminMailSettingController extends Controller
         $setting = MailSetting::current();
 
         return response()->json([
+            'force_env' => (bool) config('mail.force_env', false),
             'setting' => [
                 'mail_mailer' => $setting->mail_mailer ?: 'smtp',
                 'mail_scheme' => $setting->mail_scheme,
@@ -153,15 +154,26 @@ class AdminMailSettingController extends Controller
         };
         $testedAt = now()->setTimezone($tz)->locale('id')->translatedFormat('d F Y, H:i:s')." {$tzAbbr}";
 
-        $smtpDetails = [
-            'mailer' => $setting->mail_mailer,
-            'scheme' => $setting->mail_scheme ?: 'none',
-            'host' => $setting->mail_host,
-            'port' => $setting->mail_port,
-            'username' => $setting->mail_username,
-            'from_address' => $setting->mail_from_address,
-            'from_name' => $setting->mail_from_name,
-        ];
+        $forceEnv = (bool) config('mail.force_env', false);
+        $smtpDetails = $forceEnv
+            ? [
+                'mailer' => config('mail.default', 'smtp'),
+                'scheme' => config('mail.mailers.smtp.scheme') ?: 'none',
+                'host' => config('mail.mailers.smtp.host'),
+                'port' => config('mail.mailers.smtp.port'),
+                'username' => config('mail.mailers.smtp.username'),
+                'from_address' => config('mail.from.address'),
+                'from_name' => config('mail.from.name'),
+            ]
+            : [
+                'mailer' => $setting->mail_mailer,
+                'scheme' => $setting->mail_scheme ?: 'none',
+                'host' => $setting->mail_host,
+                'port' => $setting->mail_port,
+                'username' => $setting->mail_username,
+                'from_address' => $setting->mail_from_address,
+                'from_name' => $setting->mail_from_name,
+            ];
 
         try {
             Mail::to($validated['recipient_email'])->send(new TestSmtpMail(
@@ -201,6 +213,10 @@ class AdminMailSettingController extends Controller
      */
     private function updateEnvFile(array $values): bool
     {
+        if (app()->runningUnitTests()) {
+            return true;
+        }
+
         $envPath = base_path('.env');
         if (! file_exists($envPath)) {
             return false;

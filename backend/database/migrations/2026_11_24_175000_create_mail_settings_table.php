@@ -22,19 +22,6 @@ return new class extends Migration
             $table->foreignId('updated_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamps();
         });
-
-        DB::table('mail_settings')->insert([
-            'mail_mailer' => env('MAIL_MAILER', 'smtp'),
-            'mail_scheme' => env('MAIL_SCHEME', 'smtps'),
-            'mail_host' => env('MAIL_HOST', 'smtp-1.rcoid.com'),
-            'mail_port' => (int) env('MAIL_PORT', 465),
-            'mail_username' => env('MAIL_USERNAME', 'noreply.pepito@rcoid.com'),
-            'mail_password' => env('MAIL_PASSWORD', 'zespuha5'),
-            'mail_from_address' => env('MAIL_FROM_ADDRESS', 'noreply.pepito@rcoid.com'),
-            'mail_from_name' => env('MAIL_FROM_NAME', 'GrowHub - Ramayana & Co'),
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
     }
 
     public function down(): void

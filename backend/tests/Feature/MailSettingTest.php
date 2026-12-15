@@ -129,4 +129,31 @@ class MailSettingTest extends TestCase
             return $mail->hasTo('employee.target@growhub.co.id');
         });
     }
+
+    public function test_force_env_skips_database_mail_setting_override(): void
+    {
+        MailSetting::create([
+            'mail_mailer' => 'smtp',
+            'mail_scheme' => 'smtps',
+            'mail_host' => 'prod-smtp.example.com',
+            'mail_port' => 465,
+            'mail_username' => 'prod@example.com',
+            'mail_password' => 'prod-secret',
+            'mail_from_address' => 'prod@example.com',
+            'mail_from_name' => 'Prod Mailer',
+        ]);
+
+        config([
+            'mail.force_env' => true,
+            'mail.default' => 'log',
+            'mail.mailers.smtp.host' => 'dev-smtp.local',
+            'mail.from.address' => 'dev@local.test',
+        ]);
+
+        MailSetting::current()->applyRuntimeConfig();
+
+        $this->assertSame('log', config('mail.default'));
+        $this->assertSame('dev-smtp.local', config('mail.mailers.smtp.host'));
+        $this->assertSame('dev@local.test', config('mail.from.address'));
+    }
 }

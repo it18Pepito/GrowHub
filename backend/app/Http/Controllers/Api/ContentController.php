@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Storage;
 
 class ContentController extends Controller
 {
-    public const AUTHOR_COLUMNS = 'author:id,name,avatar,department,position,points';
+    public const AUTHOR_COLUMNS = 'author:id,name,avatar,unit_organisasi,position,points';
 
     public function __construct(
         private GamificationService $gamification,
@@ -100,7 +100,7 @@ class ContentController extends Controller
             }
         }
 
-        $content->load([self::AUTHOR_COLUMNS, 'category', 'community:id,name,slug', 'media', 'reviewer:id,name']);
+        $content->load([self::AUTHOR_COLUMNS, 'category', 'community:id,name,slug', 'media', 'reviewer:id,name,unit_organisasi']);
         $content->loadExists([
             'likes as is_liked' => fn ($q) => $q->where('user_id', $user->id),
             'saves as is_saved' => fn ($q) => $q->where('user_id', $user->id),
@@ -218,7 +218,7 @@ class ContentController extends Controller
         $status = $request->query('status');
 
         $query = $user->contents()
-            ->with(['category', 'media', 'reviewer:id,name', 'community:id,name,slug'])
+            ->with(['category', 'media', 'reviewer:id,name,unit_organisasi', 'community:id,name,slug'])
             ->latest('updated_at');
         if ($status && $status !== 'all') {
             $query->where('status', $status);

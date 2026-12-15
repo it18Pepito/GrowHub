@@ -18,6 +18,18 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Force Environment Mailer (Development Override)
+    |--------------------------------------------------------------------------
+    |
+    | When enabled (e.g. MAIL_FORCE_ENV=true in local .env), runtime mail calls
+    | will strictly use .env configuration instead of the `mail_settings` DB table.
+    |
+    */
+
+    'force_env' => filter_var(env('MAIL_FORCE_ENV', false), FILTER_VALIDATE_BOOLEAN),
+
+    /*
+    |--------------------------------------------------------------------------
     | Mailer Configurations
     |--------------------------------------------------------------------------
     |

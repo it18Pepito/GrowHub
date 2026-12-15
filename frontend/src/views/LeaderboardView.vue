@@ -18,11 +18,11 @@
         </div>
       </div>
 
-      <!-- Department Filter Dropdown -->
+      <!-- Unit Organisasi Filter Dropdown -->
       <div class="department-filter">
-        <select v-model="selectedDept" @change="fetchLeaderboard" class="select">
-          <option value="">All Departments</option>
-          <option v-for="d in departments" :key="d" :value="d">{{ d }}</option>
+        <select v-model="selectedUnit" @change="fetchLeaderboard" class="select">
+          <option value="">All Unit Organisasi</option>
+          <option v-for="u in unitOrganisasiOptions" :key="u" :value="u">{{ u }}</option>
         </select>
       </div>
     </div>
@@ -92,7 +92,7 @@
         <router-link :to="`/profile/${topThree[1].id}`" class="bold small text-dark truncate">
           {{ topThree[1].name }}
         </router-link>
-        <span class="small muted truncate">{{ topThree[1].department }}</span>
+        <span class="small muted truncate">{{ topThree[1].unit_organisasi || '-' }}</span>
         <div class="podium-score">
           <span class="bold text-primary">{{ formatNumber(topThree[1].score) }}</span>
           <span class="small muted"> Pts</span>
@@ -110,7 +110,7 @@
         <router-link :to="`/profile/${topThree[0].id}`" class="bold text-dark truncate">
           {{ topThree[0].name }}
         </router-link>
-        <span class="small muted truncate">{{ topThree[0].department }}</span>
+        <span class="small muted truncate">{{ topThree[0].unit_organisasi || '-' }}</span>
         <div class="podium-score">
           <span class="bold text-primary" style="font-size: 18px;">{{ formatNumber(topThree[0].score) }}</span>
           <span class="small muted"> Pts</span>
@@ -127,7 +127,7 @@
         <router-link :to="`/profile/${topThree[2].id}`" class="bold small text-dark truncate">
           {{ topThree[2].name }}
         </router-link>
-        <span class="small muted truncate">{{ topThree[2].department }}</span>
+        <span class="small muted truncate">{{ topThree[2].unit_organisasi || '-' }}</span>
         <div class="podium-score">
           <span class="bold text-primary">{{ formatNumber(topThree[2].score) }}</span>
           <span class="small muted"> Pts</span>
@@ -142,7 +142,7 @@
           <tr>
             <th style="width: 70px;">Rank</th>
             <th>Employee</th>
-            <th>Department</th>
+            <th>Unit Organisasi</th>
             <th>Streak</th>
             <th style="text-align: right;">Points Earned</th>
           </tr>
@@ -185,12 +185,13 @@
                 </div>
                 <div>
                   <div class="bold text-dark hover-green">{{ user.name }}</div>
-                  <div v-if="user.position" class="small muted">{{ user.position }}</div>
+                  <div v-if="user.unit_organisasi" class="small muted">{{ user.unit_organisasi }}</div>
+                  <div v-if="user.position" class="small muted" style="font-size: 11px;">{{ user.position }}</div>
                 </div>
               </router-link>
             </td>
             <td>
-              <span class="badge badge-gray small">{{ user.department || 'Employee' }}</span>
+              <span class="badge badge-gray small">{{ user.unit_organisasi || 'Employee' }}</span>
             </td>
             <td>
               <span class="row small bold text-orange" style="gap: 4px;">
@@ -273,10 +274,10 @@ const authStore = useAuthStore()
 
 const loading = ref(true)
 const period = ref('all')
-const selectedDept = ref('')
+const selectedUnit = ref('')
 const leaders = ref([])
 const myRankInfo = ref(null)
-const departments = ref([])
+const unitOrganisasiOptions = ref([])
 const topLimit = ref(50)
 const showPodium = ref(true)
 const showMyRankOutside = ref(true)
@@ -298,12 +299,12 @@ const fetchLeaderboard = async () => {
     const res = await api.get('/leaderboard', {
       params: {
         period: period.value,
-        department: selectedDept.value || undefined,
+        unit_organisasi: selectedUnit.value || undefined,
       },
     })
     leaders.value = res.data.leaders || []
     myRankInfo.value = res.data.me
-    departments.value = res.data.departments || []
+    unitOrganisasiOptions.value = res.data.unit_organisasi_options || []
     topLimit.value = res.data.top_limit || (res.data.settings?.leaderboard_limit ?? 50)
     if (res.data.settings) {
       showPodium.value = res.data.settings.show_podium !== false

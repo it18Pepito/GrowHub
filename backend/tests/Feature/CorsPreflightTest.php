@@ -33,7 +33,7 @@ class CorsPreflightTest extends TestCase
             'email' => 'deploy.test@growhub.co.id',
             'password' => Hash::make('202609001'),
             'role' => 'employee',
-            'department' => 'IT',
+            'unit_organisasi' => 'IT',
             'position' => 'Staff',
             'is_active' => true,
             'must_change_password' => false,

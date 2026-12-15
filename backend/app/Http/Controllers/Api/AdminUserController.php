@@ -26,7 +26,7 @@ class AdminUserController extends Controller
                 $q->where('name', 'ilike', "%{$search}%")
                     ->orWhere('nip', 'ilike', "%{$search}%")
                     ->orWhere('email', 'ilike', "%{$search}%")
-                    ->orWhere('department', 'ilike', "%{$search}%")
+                    ->orWhere('unit_organisasi', 'ilike', "%{$search}%")
                     ->orWhere('position', 'ilike', "%{$search}%");
             });
         }
@@ -38,9 +38,9 @@ class AdminUserController extends Controller
             }
         }
 
-        // Department filter
-        if ($department = $request->query('department')) {
-            $query->where('department', $department);
+        // Unit Organisasi filter
+        if ($unitOrganisasi = ($request->query('unit_organisasi') ?? $request->query('department'))) {
+            $query->where('unit_organisasi', $unitOrganisasi);
         }
 
         $sort = $request->query('sort', 'created_at');
@@ -54,15 +54,17 @@ class AdminUserController extends Controller
 
         $users = $query->paginate((int) $request->query('per_page', 10));
 
-        // Get available departments for filters
-        $departments = User::whereNotNull('department')
-            ->select('department')
+        // Get available unit organisasi for filters
+        $unitOrganisasis = User::whereNotNull('unit_organisasi')
+            ->where('unit_organisasi', '!=', '')
+            ->select('unit_organisasi')
             ->distinct()
-            ->pluck('department');
+            ->orderBy('unit_organisasi')
+            ->pluck('unit_organisasi');
 
         return response()->json([
             'users' => $users,
-            'departments' => $departments,
+            'unit_organisasi_options' => $unitOrganisasis,
             'stats' => [
                 'total_users' => User::count(),
                 'total_employees' => User::where('role', 'employee')->count(),
@@ -83,7 +85,7 @@ class AdminUserController extends Controller
             'email' => ['required', 'email', 'max:150', 'unique:users,email'],
             'password' => ['nullable', 'string', 'min:4'],
             'role' => ['required', Rule::in(['employee', 'reviewer', 'admin'])],
-            'department' => ['nullable', 'string', 'max:100'],
+            'unit_organisasi' => ['nullable', 'string', 'max:100'],
             'position' => ['nullable', 'string', 'max:100'],
             'location' => ['nullable', 'string', 'max:100'],
             'points' => ['nullable', 'integer', 'min:0', 'max:100000'],
@@ -104,7 +106,7 @@ class AdminUserController extends Controller
             'email' => $validated['email'],
             'password' => Hash::make($passwordPlain),
             'role' => $validated['role'],
-            'department' => $validated['department'] ?? 'Store Operations',
+            'unit_organisasi' => !empty(trim((string) ($validated['unit_organisasi'] ?? ''))) ? trim($validated['unit_organisasi']) : null,
             'position' => $validated['position'] ?? 'Team Member',
             'location' => $validated['location'] ?? 'Store',
             'points' => $initialPoints,
@@ -151,7 +153,7 @@ class AdminUserController extends Controller
             'email' => ['required', 'email', 'max:150', Rule::unique('users', 'email')->ignore($user->id)],
             'password' => ['nullable', 'string', 'min:4'],
             'role' => ['required', Rule::in(['employee', 'reviewer', 'admin'])],
-            'department' => ['nullable', 'string', 'max:100'],
+            'unit_organisasi' => ['nullable', 'string', 'max:100'],
             'position' => ['nullable', 'string', 'max:100'],
             'location' => ['nullable', 'string', 'max:100'],
             'points' => ['nullable', 'integer', 'min:0', 'max:100000'],
@@ -167,7 +169,9 @@ class AdminUserController extends Controller
             'name' => $validated['name'],
             'email' => $validated['email'],
             'role' => $validated['role'],
-            'department' => $validated['department'] ?? $user->department,
+            'unit_organisasi' => array_key_exists('unit_organisasi', $validated)
+                ? (!empty(trim((string) $validated['unit_organisasi'])) ? trim($validated['unit_organisasi']) : null)
+                : $user->unit_organisasi,
             'position' => $validated['position'] ?? $user->position,
             'location' => $validated['location'] ?? $user->location,
             'bio' => $validated['bio'] ?? $user->bio,

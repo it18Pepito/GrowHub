@@ -126,9 +126,9 @@
                     <img v-if="m.avatar_url" :src="m.avatar_url" :alt="m.name" />
                     <span v-else>{{ initials(m.name) }}</span>
                   </div>
-                  <div class="truncate">
+                  <div class="stack truncate" style="gap: 1px;">
                     <span class="bold small truncate text-dark">{{ m.name }}</span>
-                    <span class="small muted truncate">{{ m.department }}</span>
+                    <span v-if="m.unit_organisasi" class="small muted truncate">{{ m.unit_organisasi }}</span>
                   </div>
                 </div>
                 <span class="small bold text-primary">{{ m.points }} Pts</span>

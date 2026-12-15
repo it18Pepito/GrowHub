@@ -8,6 +8,7 @@ use App\Models\Course;
 use App\Models\PointRule;
 use App\Models\PointTransaction;
 use App\Models\User;
+use Database\Seeders\SystemConfigSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Laravel\Sanctum\Sanctum;
@@ -16,6 +17,12 @@ use Tests\TestCase;
 class PointRuleActivationTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed(SystemConfigSeeder::class);
+    }
 
     private function makeUser(string $role = 'employee', string $nip = '202605001', int $points = 0): User
     {

@@ -11,6 +11,9 @@
           <h1 class="hero-title">
             Hello, {{ authStore.user?.name }}! 🌱
           </h1>
+          <div v-if="authStore.user?.unit_organisasi" class="hero-user-unit">
+            {{ authStore.user.unit_organisasi }}
+          </div>
           <p class="hero-desc">
             Share ideas, field tips, or standard operating procedures today to help colleagues grow while earning points and keeping your streak alive!
           </p>
@@ -86,7 +89,7 @@
                 <router-link :to="`/profile/${leader.id}`" class="leader-name hover-green">
                   {{ leader.name }}
                 </router-link>
-                <span class="leader-dept">{{ leader.department || 'Employee' }}</span>
+                <span class="leader-dept">{{ leader.unit_organisasi || 'Employee' }}</span>
               </div>
               <div class="leader-score">
                 <span class="leader-score-val">{{ leader.score }}</span>
@@ -295,7 +298,10 @@
                   <img v-if="item.author?.avatar_url" :src="item.author.avatar_url" :alt="item.author.name" />
                   <span v-else>{{ initials(item.author?.name) }}</span>
                 </div>
-                <span class="compact-feed-author truncate">{{ item.author?.name }}</span>
+                <div class="compact-feed-author-meta">
+                  <span class="compact-feed-author truncate">{{ item.author?.name }}</span>
+                  <span v-if="item.author?.unit_organisasi" class="compact-feed-unit truncate">{{ item.author.unit_organisasi }}</span>
+                </div>
               </div>
               <h3 class="compact-feed-title clamp-2">{{ item.title }}</h3>
             </router-link>
@@ -343,7 +349,10 @@
                   <img v-if="item.author?.avatar_url" :src="item.author.avatar_url" :alt="item.author.name" />
                   <span v-else>{{ initials(item.author?.name) }}</span>
                 </div>
-                <span class="compact-feed-author truncate">{{ item.author?.name }}</span>
+                <div class="compact-feed-author-meta">
+                  <span class="compact-feed-author truncate">{{ item.author?.name }}</span>
+                  <span v-if="item.author?.unit_organisasi" class="compact-feed-unit truncate">{{ item.author.unit_organisasi }}</span>
+                </div>
               </div>
               <h3 class="compact-feed-title clamp-2">{{ item.title }}</h3>
             </router-link>

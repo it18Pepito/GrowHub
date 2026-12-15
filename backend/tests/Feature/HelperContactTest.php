@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\HelperContact;
 use App\Models\User;
+use Database\Seeders\SystemConfigSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Laravel\Sanctum\Sanctum;
@@ -12,6 +13,12 @@ use Tests\TestCase;
 class HelperContactTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed(SystemConfigSeeder::class);
+    }
 
     private function makeUser(string $role = 'employee', string $nip = '202604001'): User
     {

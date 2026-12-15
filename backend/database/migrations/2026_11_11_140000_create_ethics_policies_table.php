@@ -20,14 +20,6 @@ return new class extends Migration
             $table->unsignedSmallInteger('sort_order')->default(0);
             $table->timestamps();
         });
-
-        $now = now();
-        $rows = array_map(
-            fn (array $item) => array_merge($item, ['created_at' => $now, 'updated_at' => $now]),
-            EthicsPolicy::defaultPolicies()
-        );
-
-        DB::table('ethics_policies')->insert($rows);
     }
 
     public function down(): void

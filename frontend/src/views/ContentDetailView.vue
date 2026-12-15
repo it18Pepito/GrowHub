@@ -132,11 +132,9 @@
                 <span v-else>{{ initials(content.author?.name) }}</span>
               </div>
               <div>
-                <div class="row" style="gap: 8px;">
-                  <span class="bold author-name">{{ content.author?.name }}</span>
-                  <span v-if="content.author?.department" class="badge badge-gray small">
-                    {{ content.author.department }}
-                  </span>
+                <div class="bold author-name">{{ content.author?.name }}</div>
+                <div v-if="content.author?.unit_organisasi" class="small muted">
+                  {{ content.author.unit_organisasi }}
                 </div>
                 <div class="row muted small" style="gap: 8px;">
                   <span v-if="content.author?.position">{{ content.author.position }}</span>
@@ -311,11 +309,16 @@
 
                 <div class="comment-bubble">
                   <div class="row-between">
-                    <div class="row" style="gap: 6px;">
-                      <router-link :to="`/profile/${cmt.user?.id}`" class="bold small text-dark">
-                        {{ cmt.user?.name }}
-                      </router-link>
-                      <span class="small muted">• {{ timeAgo(cmt.created_at) }}</span>
+                    <div>
+                      <div class="row" style="gap: 6px;">
+                        <router-link :to="`/profile/${cmt.user?.id}`" class="bold small text-dark">
+                          {{ cmt.user?.name }}
+                        </router-link>
+                        <span class="small muted">• {{ timeAgo(cmt.created_at) }}</span>
+                      </div>
+                      <div v-if="cmt.user?.unit_organisasi" class="small muted" style="font-size: 11px;">
+                        {{ cmt.user.unit_organisasi }}
+                      </div>
                     </div>
 
                     <button
@@ -376,11 +379,16 @@
 
                   <div class="comment-bubble">
                     <div class="row-between">
-                      <div class="row" style="gap: 6px;">
-                        <router-link :to="`/profile/${rep.user?.id}`" class="bold small text-dark">
-                          {{ rep.user?.name }}
-                        </router-link>
-                        <span class="small muted">• {{ timeAgo(rep.created_at) }}</span>
+                      <div>
+                        <div class="row" style="gap: 6px;">
+                          <router-link :to="`/profile/${rep.user?.id}`" class="bold small text-dark">
+                            {{ rep.user?.name }}
+                          </router-link>
+                          <span class="small muted">• {{ timeAgo(rep.created_at) }}</span>
+                        </div>
+                        <div v-if="rep.user?.unit_organisasi" class="small muted" style="font-size: 11px;">
+                          {{ rep.user.unit_organisasi }}
+                        </div>
                       </div>
 
                       <button
@@ -419,8 +427,10 @@
               <router-link :to="`/profile/${content.author?.id}`" class="bold author-name text-dark">
                 {{ content.author?.name }}
               </router-link>
+              <span v-if="content.author?.unit_organisasi" class="small muted">
+                {{ content.author.unit_organisasi }}
+              </span>
               <span class="small muted">{{ content.author?.position || 'Employee' }}</span>
-              <span class="badge badge-gray small mt-1">{{ content.author?.department }}</span>
             </div>
           </div>
 
@@ -447,8 +457,11 @@
               class="related-item"
             >
               <span class="bold small clamp-2 text-dark hover-green">{{ rel.title }}</span>
-              <div class="row-between small muted mt-1">
-                <span>{{ rel.author?.name }}</span>
+              <div class="row-between small muted mt-1" style="align-items: flex-start;">
+                <div class="stack" style="gap: 0;">
+                  <span>{{ rel.author?.name }}</span>
+                  <span v-if="rel.author?.unit_organisasi" style="font-size: 11px;">{{ rel.author.unit_organisasi }}</span>
+                </div>
                 <span>{{ rel.likes_count }} likes</span>
               </div>
             </router-link>
@@ -494,7 +507,12 @@
         <div class="modal-body stack">
           <div class="violation-comment-preview" v-if="violationTarget">
             <div class="row-between mb-1">
-              <span class="bold small text-dark">{{ violationTarget.user?.name || 'Pengguna' }}</span>
+              <div>
+                <div class="bold small text-dark">{{ violationTarget.user?.name || 'Pengguna' }}</div>
+                <div v-if="violationTarget.user?.unit_organisasi" class="small muted" style="font-size: 11px;">
+                  {{ violationTarget.user.unit_organisasi }}
+                </div>
+              </div>
               <span class="small muted">{{ timeAgo(violationTarget.created_at) }}</span>
             </div>
             <p class="small text-2 violation-comment-body">{{ violationTarget.body }}</p>

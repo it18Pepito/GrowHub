@@ -10,6 +10,7 @@ use App\Models\Content;
 use App\Models\EthicsPolicy;
 use App\Models\PointTransaction;
 use App\Models\User;
+use Database\Seeders\SystemConfigSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
@@ -19,6 +20,12 @@ use Tests\TestCase;
 class CommentViolationModerationTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed(SystemConfigSeeder::class);
+    }
 
     private function makeUser(string $role = 'employee', string $nip = '202603001', int $points = 10): User
     {

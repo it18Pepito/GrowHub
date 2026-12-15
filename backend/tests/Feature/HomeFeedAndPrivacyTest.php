@@ -24,7 +24,7 @@ class HomeFeedAndPrivacyTest extends TestCase
             'email' => "{$role}.{$nip}@growhub.co.id",
             'password' => Hash::make($nip),
             'role' => $role,
-            'department' => 'Store Operations',
+            'unit_organisasi' => 'Store Operations',
             'position' => 'Staff',
             'points' => $points,
             'last_activity_date' => today(),

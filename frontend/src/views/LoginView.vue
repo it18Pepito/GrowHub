@@ -106,6 +106,9 @@
             </div>
             <div class="user-pill-info">
               <div class="user-pill-name bold">{{ authStore.user?.name }}</div>
+              <div v-if="authStore.user?.unit_organisasi" class="user-pill-meta small muted">
+                {{ authStore.user.unit_organisasi }}
+              </div>
               <div class="user-pill-meta small muted">
                 NIP: {{ authStore.user?.nip }} • <span class="capitalize">{{ authStore.user?.role || 'employee' }}</span>
               </div>

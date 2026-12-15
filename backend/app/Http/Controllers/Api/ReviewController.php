@@ -20,7 +20,7 @@ class ReviewController extends Controller
         $status = $request->query('status', 'pending');
 
         $query = Content::where('status', '!=', Content::STATUS_DRAFT)
-            ->with([ContentController::AUTHOR_COLUMNS, 'category', 'media', 'reviewer:id,name', 'community:id,name,slug']);
+            ->with([ContentController::AUTHOR_COLUMNS, 'category', 'media', 'reviewer:id,name,unit_organisasi', 'community:id,name,slug']);
 
         if ($status !== 'all') {
             $query->where('status', $status);

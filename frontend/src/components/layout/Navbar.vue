@@ -99,7 +99,7 @@
           </div>
           <div class="user-profile-text hide-tablet">
             <span class="user-name truncate">{{ authStore.user?.name }}</span>
-            <span class="user-dept truncate small muted">{{ authStore.user?.department || 'Employee' }}</span>
+            <span class="user-dept truncate small muted">{{ authStore.user?.unit_organisasi || 'Employee' }}</span>
           </div>
           <ChevronDown :size="16" class="muted hide-tablet" />
         </button>
@@ -109,7 +109,7 @@
           <div v-if="menuOpen" class="user-dropdown">
             <div class="dropdown-header">
               <div class="bold truncate">{{ authStore.user?.name }}</div>
-              <div v-if="authStore.user?.department" class="small muted">{{ authStore.user.department }}</div>
+              <div v-if="authStore.user?.unit_organisasi" class="small muted">{{ authStore.user.unit_organisasi }}</div>
               <span class="badge badge-gray small mt-1" style="width: fit-content;">
                 {{ authStore.user?.role?.toUpperCase() }}
               </span>

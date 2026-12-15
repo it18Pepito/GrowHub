@@ -148,9 +148,9 @@
               <span v-else>{{ initials(item.author?.name) }}</span>
             </div>
             <div>
-              <div class="row" style="gap: 8px;">
-                <span class="bold text-dark">{{ item.author?.name }}</span>
-                <span class="badge badge-gray small">{{ item.author?.department }}</span>
+              <div class="bold text-dark">{{ item.author?.name }}</div>
+              <div v-if="item.author?.unit_organisasi" class="small muted">
+                {{ item.author.unit_organisasi }}
               </div>
               <div class="small muted">
                 <span v-if="item.author?.position">{{ item.author.position }} • </span>

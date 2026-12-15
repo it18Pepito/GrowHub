@@ -11,7 +11,7 @@ class NotificationController extends Controller
     public function index(Request $request)
     {
         $q = AppNotification::where('user_id', $request->user()->id)
-            ->with('actor:id,name,avatar')
+            ->with('actor:id,name,avatar,unit_organisasi')
             ->latest();
 
         if ($request->query('filter') === 'unread') {

@@ -39,10 +39,10 @@ class CommunityController extends Controller
 
         $community->loadCount(['members', 'contents' => fn ($c) => $c->published()]);
         $community->loadExists(['members as is_member' => fn ($m) => $m->where('user_id', $user->id)]);
-        $community->load('creator:id,name');
+        $community->load('creator:id,name,unit_organisasi');
 
         $members = $community->members()
-            ->select('users.id', 'users.name', 'users.avatar', 'users.department', 'users.points')
+            ->select('users.id', 'users.name', 'users.avatar', 'users.unit_organisasi', 'users.points')
             ->orderByDesc('users.points')->limit(10)->get();
 
         return response()->json(['community' => $community, 'top_members' => $members]);

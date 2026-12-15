@@ -124,7 +124,7 @@ class EngagementController extends Controller
     {
         return $content->comments()
             ->whereNull('parent_id')
-            ->with(['user:id,name,avatar,department,points', 'replies'])
+            ->with(['user:id,name,avatar,unit_organisasi,points', 'replies'])
             ->latest()
             ->get();
     }
@@ -160,7 +160,7 @@ class EngagementController extends Controller
         }
 
         return response()->json([
-            'comment' => $comment->load('user:id,name,avatar,department,points', 'replies'),
+            'comment' => $comment->load('user:id,name,avatar,unit_organisasi,points', 'replies'),
             'comments_count' => $content->fresh()->comments_count,
             'points_earned' => $earned,
         ], 201);

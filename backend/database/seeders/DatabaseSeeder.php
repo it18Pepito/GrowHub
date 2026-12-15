@@ -22,6 +22,8 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        $this->call(SystemConfigSeeder::class);
+
         mt_srand(42);
         $points = config('gamification.points');
 
@@ -76,7 +78,7 @@ class DatabaseSeeder extends Seeder
                 [
                     'name' => $p[1],
                     'role' => $p[2],
-                    'department' => $p[3],
+                    'unit_organisasi' => $p[3],
                     'position' => $p[4],
                     'email' => $this->resolveUniqueEmail($p[0], $preferredEmail),
                     'password' => Hash::make($p[0]),

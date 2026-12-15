@@ -21,6 +21,9 @@
           <div class="share-cat badge badge-gray">{{ content?.category?.name }}</div>
           <div class="share-title bold clamp-2">{{ content?.title }}</div>
           <div class="share-author small muted">By {{ content?.author?.name }}</div>
+          <div v-if="content?.author?.unit_organisasi" class="small muted" style="font-size: 11px;">
+            {{ content.author.unit_organisasi }}
+          </div>
         </div>
 
         <div class="field">

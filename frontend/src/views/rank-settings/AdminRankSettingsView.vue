@@ -563,6 +563,7 @@
             <div class="mini-podium-card mini-podium-rank-2">
               <div class="mini-podium-medal medal-silver">2</div>
               <span class="mini-podium-name">{{ previewSample[1]?.name || 'Siti Aminah' }}</span>
+              <span class="small muted truncate" style="font-size: 10px; max-width: 100%;">{{ previewSample[1]?.unit_organisasi || 'Cashier & Customer Care' }}</span>
               <span class="mini-podium-score">{{ previewSample[1]?.score || 450 }} Pts</span>
             </div>
 
@@ -570,6 +571,7 @@
             <div class="mini-podium-card mini-podium-rank-1">
               <div class="mini-podium-medal medal-gold">1</div>
               <span class="mini-podium-name">{{ previewSample[0]?.name || 'Budi Santoso' }}</span>
+              <span class="small muted truncate" style="font-size: 10px; max-width: 100%;">{{ previewSample[0]?.unit_organisasi || 'Store Operations' }}</span>
               <span class="mini-podium-score">{{ previewSample[0]?.score || 620 }} Pts</span>
             </div>
 
@@ -577,6 +579,7 @@
             <div class="mini-podium-card mini-podium-rank-3">
               <div class="mini-podium-medal medal-bronze">3</div>
               <span class="mini-podium-name">{{ previewSample[2]?.name || 'Rian Hidayat' }}</span>
+              <span class="small muted truncate" style="font-size: 10px; max-width: 100%;">{{ previewSample[2]?.unit_organisasi || 'Visual Merchandising' }}</span>
               <span class="mini-podium-score">{{ previewSample[2]?.score || 380 }} Pts</span>
             </div>
           </div>
@@ -601,7 +604,7 @@
                 </td>
                 <td>
                   <div class="bold truncate" style="max-width: 130px;">{{ u.name }}</div>
-                  <div class="small muted truncate">{{ u.department || 'Employee' }}</div>
+                  <div class="small muted truncate">{{ u.unit_organisasi || 'Employee' }}</div>
                 </td>
                 <td style="text-align: right;">
                   <span class="bold text-primary">{{ u.score || (500 - idx * 60) }}</span>
@@ -771,11 +774,11 @@ const previewSample = computed(() => {
   }
   // Fallback dummy for mockup
   return [
-    { id: 1, name: 'Budi Santoso', department: 'Store Operations', score: 620 },
-    { id: 2, name: 'Siti Aminah', department: 'Cashier & Customer Care', score: 450 },
-    { id: 3, name: 'Rian Hidayat', department: 'Visual Merchandising', score: 380 },
-    { id: 4, name: 'Dewi Lestari', department: 'Inventory & Stock', score: 290 },
-    { id: 5, name: 'Agus Wijaya', department: 'Store Operations', score: 210 },
+    { id: 1, name: 'Budi Santoso', unit_organisasi: 'Store Operations', score: 620 },
+    { id: 2, name: 'Siti Aminah', unit_organisasi: 'Cashier & Customer Care', score: 450 },
+    { id: 3, name: 'Rian Hidayat', unit_organisasi: 'Visual Merchandising', score: 380 },
+    { id: 4, name: 'Dewi Lestari', unit_organisasi: 'Inventory & Stock', score: 290 },
+    { id: 5, name: 'Agus Wijaya', unit_organisasi: 'Store Operations', score: 210 },
   ]
 })
 

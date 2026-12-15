@@ -80,7 +80,7 @@
             v-model="searchQuery"
             type="text"
             class="search-input"
-            placeholder="Search by name, NIP, department, or position..."
+            placeholder="Search by name, NIP, unit organisasi, or position..."
             @input="debouncedFetch"
           />
           <button
@@ -103,12 +103,12 @@
           </select>
         </div>
 
-        <!-- Department Filter -->
+        <!-- Unit Organisasi Filter -->
         <div class="filter-group">
-          <select v-model="selectedDept" class="filter-select" @change="fetchUsers(1)">
-            <option value="">All Departments</option>
-            <option v-for="dept in departments" :key="dept" :value="dept">
-              {{ dept }}
+          <select v-model="selectedUnit" class="filter-select" @change="fetchUsers(1)">
+            <option value="">All Unit Organisasi</option>
+            <option v-for="unit in unitOrganisasiOptions" :key="unit" :value="unit">
+              {{ unit }}
             </option>
           </select>
         </div>
@@ -123,7 +123,7 @@
           <thead>
             <tr>
               <th>Employee</th>
-              <th>Department & Position</th>
+              <th>Unit Organisasi & Position</th>
               <th>Role</th>
               <th>Level & Points</th>
               <th>Daily Streak</th>
@@ -184,7 +184,7 @@
           <thead>
             <tr>
               <th>Employee</th>
-              <th>Department & Position</th>
+              <th>Unit Organisasi & Position</th>
               <th>Role</th>
               <th>Level & Points</th>
               <th>Daily Streak</th>
@@ -211,16 +211,17 @@
                   </div>
                   <div class="user-info-text">
                     <span class="user-full-name bold">{{ user.name }}</span>
+                    <span v-if="user.unit_organisasi" class="small muted">{{ user.unit_organisasi }}</span>
                     <span class="user-nip-badge">NIP: {{ user.nip }}</span>
                     <span class="small muted">{{ user.email || 'Email belum terdaftar' }}</span>
                   </div>
                 </div>
               </td>
 
-              <!-- Department & Position -->
+              <!-- Unit Organisasi & Position -->
               <td>
                 <div class="dept-cell">
-                  <span class="dept-name bold">{{ user.department || 'Employee' }}</span>
+                  <span class="dept-name bold">{{ user.unit_organisasi || '-' }}</span>
                   <span class="position-title small muted">{{ user.position || 'Team Member' }}</span>
                 </div>
               </td>
@@ -503,19 +504,17 @@
                 </div>
               </div>
 
-              <!-- Department -->
+              <!-- Unit Organisasi -->
               <div class="form-group">
-                <label class="form-label" for="add-user-dept">Department</label>
-                <select id="add-user-dept" v-model="formAdd.department" class="form-control">
-                  <option value="Store Operations">Store Operations</option>
-                  <option value="Merchandising">Merchandising</option>
-                  <option value="Customer Service">Customer Service</option>
-                  <option value="Human Capital">Human Capital</option>
-                  <option value="Supply Chain">Supply Chain</option>
-                  <option value="IT">IT</option>
-                  <option value="Marketing">Marketing</option>
-                  <option value="Finance">Finance</option>
-                </select>
+                <label class="form-label" for="add-user-unit-organisasi">Unit Organisasi</label>
+                <input
+                  id="add-user-unit-organisasi"
+                  v-model="formAdd.unit_organisasi"
+                  type="text"
+                  class="form-control"
+                  placeholder="e.g. Store Operations, Human Capital, IT"
+                  maxlength="100"
+                />
               </div>
 
               <!-- Position -->
@@ -617,7 +616,7 @@
                 <span>Edit Profile</span>
               </div>
               <h2 class="modal-title">Edit User (NIP: {{ formEdit.nip }})</h2>
-              <p class="modal-subtitle">Update employee credentials, role, and department information.</p>
+              <p class="modal-subtitle">Update employee credentials, role, and unit organisasi information.</p>
             </div>
             <button type="button" class="btn-close" @click="closeEditModal" aria-label="Close">
               <X :size="20" />
@@ -709,19 +708,17 @@
                 </div>
               </div>
 
-              <!-- Department -->
+              <!-- Unit Organisasi -->
               <div class="form-group">
-                <label class="form-label" for="edit-user-dept">Department</label>
-                <select id="edit-user-dept" v-model="formEdit.department" class="form-control">
-                  <option value="Store Operations">Store Operations</option>
-                  <option value="Merchandising">Merchandising</option>
-                  <option value="Customer Service">Customer Service</option>
-                  <option value="Human Capital">Human Capital</option>
-                  <option value="Supply Chain">Supply Chain</option>
-                  <option value="IT">IT</option>
-                  <option value="Marketing">Marketing</option>
-                  <option value="Finance">Finance</option>
-                </select>
+                <label class="form-label" for="edit-user-unit-organisasi">Unit Organisasi</label>
+                <input
+                  id="edit-user-unit-organisasi"
+                  v-model="formEdit.unit_organisasi"
+                  type="text"
+                  class="form-control"
+                  placeholder="e.g. Store Operations, Human Capital, IT"
+                  maxlength="100"
+                />
               </div>
 
               <!-- Position -->
@@ -914,7 +911,7 @@ const authStore = useAuthStore()
 const toast = useToastStore()
 
 const users = ref([])
-const departments = ref([])
+const unitOrganisasiOptions = ref([])
 const stats = reactive({
   total_users: 0,
   total_employees: 0,
@@ -935,7 +932,7 @@ const errorMessage = ref('')
 
 const searchQuery = ref('')
 const selectedRole = ref('')
-const selectedDept = ref('')
+const selectedUnit = ref('')
 
 // Set pagination default to 10 per page
 const pagination = reactive({
@@ -952,7 +949,7 @@ const formAdd = reactive({
   name: '',
   email: '',
   role: 'employee',
-  department: 'Store Operations',
+  unit_organisasi: '',
   position: 'Store Associate',
   location: 'Store',
   points: 0,
@@ -965,7 +962,7 @@ const formEdit = reactive({
   name: '',
   email: '',
   role: 'employee',
-  department: 'Store Operations',
+  unit_organisasi: '',
   position: '',
   location: '',
   points: 0,
@@ -989,14 +986,14 @@ const fetchUsers = async (page = 1) => {
       per_page: 10,
       q: searchQuery.value || undefined,
       role: selectedRole.value || undefined,
-      department: selectedDept.value || undefined,
+      unit_organisasi: selectedUnit.value || undefined,
     }
 
     const res = await api.get('/admin/users', { params })
     const data = res.data
 
     users.value = data.users.data || []
-    departments.value = data.departments || []
+    unitOrganisasiOptions.value = data.unit_organisasi_options || []
 
     pagination.current_page = data.users.current_page
     pagination.last_page = data.users.last_page
@@ -1020,7 +1017,7 @@ const fetchUsers = async (page = 1) => {
 const resetFilters = () => {
   searchQuery.value = ''
   selectedRole.value = ''
-  selectedDept.value = ''
+  selectedUnit.value = ''
   fetchUsers(1)
 }
 
@@ -1031,7 +1028,7 @@ const openAddModal = () => {
   formAdd.name = ''
   formAdd.email = ''
   formAdd.role = 'employee'
-  formAdd.department = 'Store Operations'
+  formAdd.unit_organisasi = ''
   formAdd.position = 'Store Associate'
   formAdd.location = 'Store'
   formAdd.points = 0
@@ -1070,7 +1067,7 @@ const submitAddUser = async () => {
       name: formAdd.name.trim(),
       email: formAdd.email.trim(),
       role: formAdd.role,
-      department: formAdd.department,
+      unit_organisasi: formAdd.unit_organisasi.trim() || null,
       position: formAdd.position.trim(),
       location: formAdd.location.trim(),
       points: Number(formAdd.points) || 0,
@@ -1102,7 +1099,7 @@ const openEditModal = (user) => {
   formEdit.name = user.name
   formEdit.email = user.email || ''
   formEdit.role = user.role || 'employee'
-  formEdit.department = user.department || 'Store Operations'
+  formEdit.unit_organisasi = user.unit_organisasi || ''
   formEdit.position = user.position || ''
   formEdit.location = user.location || ''
   formEdit.points = user.points || 0
@@ -1136,7 +1133,7 @@ const submitEditUser = async () => {
       name: formEdit.name.trim(),
       email: formEdit.email.trim(),
       role: formEdit.role,
-      department: formEdit.department,
+      unit_organisasi: formEdit.unit_organisasi.trim() || null,
       position: formEdit.position.trim(),
       location: formEdit.location.trim(),
       points: Number(formEdit.points) || 0,

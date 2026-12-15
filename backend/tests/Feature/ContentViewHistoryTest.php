@@ -24,7 +24,7 @@ class ContentViewHistoryTest extends TestCase
             'email' => "u{$nip}@growhub.co.id",
             'password' => Hash::make($nip),
             'role' => $role,
-            'department' => 'Operations',
+            'unit_organisasi' => 'Operations',
             'position' => 'Staff',
             'points' => 10,
             'last_activity_date' => today(),

@@ -22,7 +22,7 @@ class ProfileController extends Controller
     {
         $published = $user->contents()->published();
 
-        $fields = ['id', 'name', 'department', 'position', 'location', 'bio', 'points', 'current_streak', 'longest_streak', 'avatar_url', 'level_info', 'role', 'created_at'];
+        $fields = ['id', 'name', 'unit_organisasi', 'position', 'location', 'bio', 'points', 'current_streak', 'longest_streak', 'avatar_url', 'level_info', 'role', 'created_at'];
         if ($request->user()?->id === $user->id) {
             $fields[] = 'email';
             $fields[] = 'nip';

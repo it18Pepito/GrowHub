@@ -79,11 +79,13 @@
                   <h1 class="profile-name">{{ profileUser.name }}</h1>
                   <span class="badge badge-dark small">{{ profileUser.role?.toUpperCase() }}</span>
                 </div>
+                <div v-if="profileUser.unit_organisasi" class="small bold text-2 mt-1">
+                  {{ profileUser.unit_organisasi }}
+                </div>
                 <div class="row muted small mt-1" style="gap: 8px;">
                   <span v-if="profileUser.position">{{ profileUser.position }}</span>
-                  <span v-if="profileUser.position && profileUser.department">•</span>
-                  <span>{{ profileUser.department || 'Employee' }}</span>
-                  <span v-if="profileUser.location">• {{ profileUser.location }}</span>
+                  <span v-if="profileUser.position && profileUser.location">•</span>
+                  <span v-if="profileUser.location">{{ profileUser.location }}</span>
                 </div>
               </div>
 

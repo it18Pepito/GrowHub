@@ -52,6 +52,10 @@ class MailSetting extends Model
 
     public function applyRuntimeConfig(): void
     {
+        if (config('mail.force_env', false)) {
+            return;
+        }
+
         config([
             'mail.default' => $this->mail_mailer ?: 'smtp',
             'mail.mailers.smtp.transport' => $this->mail_mailer ?: 'smtp',

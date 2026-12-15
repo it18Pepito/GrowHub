@@ -20,6 +20,17 @@
   color: inherit;
 }
 
+.author-info {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.author-unit-org {
+  line-height: 1.25;
+}
+
 .author-name:hover {
   color: var(--primary);
 }

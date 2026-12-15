@@ -12,5 +12,5 @@ class Comment extends Model
 
     public function content() { return $this->belongsTo(Content::class); }
 
-    public function replies() { return $this->hasMany(Comment::class, 'parent_id')->with('user:id,name,avatar,department,points')->oldest(); }
+    public function replies() { return $this->hasMany(Comment::class, 'parent_id')->with('user:id,name,avatar,unit_organisasi,points')->oldest(); }
 }
